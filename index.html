@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>יאפא כנאפה – שאלון סיכום שנה</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;600;700;900&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-lt:#E8C97A;--gold-dk:#9A7A2E;
+  --blue:#071628;--blue2:#0D1F36;--blue3:#102847;
+  --card:rgba(8,20,40,0.82);
+  --w70:rgba(255,255,255,0.7);--w40:rgba(255,255,255,0.4);
+  --w12:rgba(255,255,255,0.12);--w06:rgba(255,255,255,0.06);
+  --red:#d84a4a;
+}
+html,body{width:100%;overflow-x:hidden}
+body{font-family:'Noto Sans Hebrew',sans-serif;background:var(--blue);color:#fff;direction:rtl;min-height:100vh}
+body[lang=ar]{font-family:'Noto Naskh Arabic','Noto Sans Hebrew',sans-serif}
+
+/* ── ISLAMIC BG WRAPPER ── */
+.islamic-bg{position:relative}
+.islamic-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+.islamic-bg > *:not(.islamic-canvas){position:relative;z-index:1}
+
+/* ── LOGO BAR ── */
+.logo-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 20px;position:sticky;top:0;z-index:100;overflow:hidden;
+  min-height:88px;background:var(--blue2);
+  border-bottom:1px solid rgba(201,168,76,0.25);
+}
+.logo-bar img{height:64px;width:auto;object-fit:contain;display:block}
+.lang-sw{display:flex;border:2px solid var(--gold);border-radius:30px;overflow:hidden;flex-shrink:0}
+.lb{
+  padding:8px 20px;background:transparent;border:none;font-size:14px;font-weight:700;
+  color:var(--gold-lt);cursor:pointer;font-family:inherit;transition:background 0.2s,color 0.2s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.lb.active{background:var(--gold);color:#fff}
+
+/* ── PAGE BODY ── */
+.page-body{background:var(--blue2);padding:0 16px 64px;overflow:hidden;min-height:calc(100vh - 88px)}
+.wrap{max-width:660px;margin:0 auto;padding-top:36px}
+
+/* ── PAGE TITLE ── */
+.pg-title{text-align:center;margin-bottom:26px;padding:0 4px}
+.pg-title h1{font-size:28px;font-weight:900;color:var(--gold-lt);line-height:1.35;margin-bottom:10px}
+.divider{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0}
+.divider:before,.divider:after{content:'';flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.divider-icon{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+/* ── CARD ── */
+.card{
+  background:var(--card);border:1px solid rgba(201,168,76,0.22);
+  border-radius:16px;padding:22px 18px;margin-bottom:14px;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:border-color 0.2s;
+}
+.card.missing{border-color:var(--red)}
+
+/* ── SECTION HEADER ── */
+.sec-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;padding-bottom:14px;border-bottom:1px solid rgba(201,168,76,0.18)}
+.sec-num{
+  display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;
+  border:1.5px solid var(--gold);border-radius:8px;transform:rotate(45deg);flex-shrink:0;margin:0 4px;
+}
+.sec-num span{transform:rotate(-45deg);font-size:14px;font-weight:800;color:var(--gold-lt)}
+.sec-title{font-size:17px;font-weight:800;color:var(--gold-lt);line-height:1.4}
+
+/* ── QUESTION ── */
+.q{padding:16px 0;border-bottom:1px solid rgba(255,255,255,0.06);border-radius:10px;transition:background 0.2s}
+.q:last-child{border-bottom:none;padding-bottom:4px}
+.q.missing{background:rgba(216,74,74,0.08);box-shadow:0 0 0 1px var(--red);padding-left:10px;padding-right:10px}
+.qrow{display:flex;align-items:flex-start;margin-bottom:12px}
+.qnum{
+  display:flex;align-items:center;justify-content:center;
+  min-width:26px;height:26px;border-radius:50%;background:var(--gold);
+  font-size:12px;font-weight:800;color:#fff;flex-shrink:0;margin-left:10px;margin-top:1px;
+}
+.qtxt{font-size:15px;font-weight:700;color:#fff;line-height:1.5}
+.req{color:var(--gold);margin-right:2px}
+
+/* ── NAME FIELD ── */
+.text-in{
+  width:100%;background:var(--w06);border:1.5px solid var(--w12);border-radius:11px;
+  padding:13px 14px;font-size:15px;color:#fff;font-family:inherit;outline:none;direction:inherit;
+  transition:border-color 0.2s;
+}
+.text-in::placeholder{color:rgba(255,255,255,0.25)}
+.text-in:focus{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+
+/* ── SCALE ── */
+.scale-row{display:flex;gap:6px;justify-content:center;margin-bottom:8px;direction:ltr}
+body[lang] .scale-row{flex-direction:row-reverse}
+.sc-btn{
+  flex:1;max-width:60px;height:46px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:10px;border:1.5px solid var(--w12);background:var(--w06);
+  font-size:15px;font-weight:700;color:var(--w40);cursor:pointer;font-family:inherit;
+  transition:all 0.15s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.sc-btn:hover{border-color:rgba(201,168,76,0.5)}
+.sc-btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.sc-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--w40);padding:0 2px;max-width:324px;margin:0 auto}
+
+/* ── RADIO OPTIONS ── */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt-label{
+  display:flex;align-items:center;gap:10px;
+  background:var(--w06);border:1.5px solid var(--w12);border-radius:11px;
+  padding:12px 14px;cursor:pointer;font-size:14px;color:var(--w70);font-family:inherit;
+  transition:border-color 0.18s,background 0.18s,color 0.18s;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;
+}
+.opt-label:active{background:rgba(201,168,76,0.08)}
+.opt-label input[type=radio]{width:18px;height:18px;accent-color:var(--gold);flex-shrink:0;cursor:pointer}
+.opt-label.chosen{border-color:var(--gold);background:rgba(201,168,76,0.1);color:#fff}
+
+/* ── TEXTAREA ── */
+textarea{
+  width:100%;background:var(--w06);border:1.5px solid var(--w12);border-radius:11px;
+  padding:12px 14px;font-size:14px;color:#fff;font-family:inherit;
+  min-height:96px;resize:vertical;outline:none;direction:inherit;line-height:1.6;
+  transition:border-color 0.2s;
+}
+textarea::placeholder{color:rgba(255,255,255,0.25)}
+textarea:focus{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+
+/* ── SUBMIT ── */
+.submit-btn{
+  width:100%;padding:16px;background:var(--gold);border:none;border-radius:13px;
+  font-size:16px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;
+  letter-spacing:0.3px;box-shadow:0 4px 20px rgba(201,168,76,0.35);
+  transition:opacity 0.2s,transform 0.1s;margin-top:6px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.submit-btn:hover{opacity:0.9}
+.submit-btn:active{transform:scale(0.985)}
+.submit-btn:disabled{opacity:0.55;cursor:not-allowed}
+.spinner{
+  display:none;width:18px;height:18px;
+  border:2px solid rgba(255,255,255,0.35);border-top-color:#fff;
+  border-radius:50%;animation:spin 0.6s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── SUCCESS ── */
+.success{display:none;text-align:center;padding:48px 20px}
+.success .big{font-size:64px;margin-bottom:18px;line-height:1;color:var(--gold)}
+.success h2{font-size:22px;font-weight:900;color:var(--gold-lt);margin-bottom:10px;line-height:1.35}
+.success p{font-size:14px;color:var(--w70);line-height:1.65}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:#b92020;color:#fff;padding:11px 22px;border-radius:10px;
+  font-size:13.5px;font-weight:600;opacity:0;transition:all 0.28s;z-index:9999;
+  pointer-events:none;max-width:90vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── FOOTER ── */
+.footer{text-align:center;font-size:11px;color:rgba(255,255,255,0.2);margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.07)}
+
+/* ── LANGUAGE ── */
+.he-txt,.ar-txt{display:none}
+body[lang=he] .he-txt{display:block}
+body[lang=ar] .ar-txt{display:block}
+body[lang=he] span.he-txt{display:inline}
+body[lang=ar] span.ar-txt{display:inline}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .logo-bar img{height:52px}
+  .logo-bar{min-height:72px;padding:10px 14px}
+  .lb{padding:7px 14px;font-size:13px}
+  .card{padding:18px 14px}
+  .pg-title h1{font-size:24px}
+  .sec-title{font-size:16px}
+  .qtxt{font-size:14px}
+  .sc-btn{height:44px;font-size:14px}
+}
+</style>
+</head>
+<body lang="he">
+
+<!-- ═══ LOGO BAR ═══ -->
+<div class="logo-bar islamic-bg" id="logoBar">
+  <canvas class="islamic-canvas" id="canvasLogo"></canvas>
+  <img src="https://d25t2285lxl5rf.cloudfront.net/images/shops/44092.png" alt="Yaffa Knafeh" onerror="this.style.display='none'">
+  <div class="lang-sw">
+    <button type="button" class="lb active" id="btn-he" onclick="setLang('he')">עברית</button>
+    <button type="button" class="lb" id="btn-ar" onclick="setLang('ar')">عربي</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE BODY ═══ -->
+<div class="page-body islamic-bg" id="pageBody">
+  <canvas class="islamic-canvas" id="canvasBody"></canvas>
+
+  <div class="wrap">
+
+    <div class="success" id="successScreen">
+      <div class="big">&#10003;</div>
+      <h2 class="he-txt">תודה רבה! השאלון נשלח בהצלחה</h2>
+      <h2 class="ar-txt">شكراً جزيلاً! تم إرسال الاستبيان بنجاح</h2>
+      <p class="he-txt">התשובות שלך נשמרו ויעזרו לנו לבנות יחד שנה טובה יותר.</p>
+      <p class="ar-txt">تم حفظ إجاباتك وستساعدنا على بناء سنة أفضل معاً.</p>
+    </div>
+
+    <form id="mainForm" onsubmit="handleSubmit(event)" novalidate>
+
+      <div class="pg-title">
+        <h1 class="he-txt">שאלון סיכום שנה</h1>
+        <h1 class="ar-txt">استبيان نهاية السنة</h1>
+        <div class="divider"><div class="divider-icon"></div></div>
+      </div>
+
+      <!-- NAME -->
+      <div class="card" id="nameCard">
+        <div class="qrow">
+          <div class="qtxt">
+            <span class="he-txt">שם מלא<span class="req"> *</span></span>
+            <span class="ar-txt">الاسم الكامل<span class="req"> *</span></span>
+          </div>
+        </div>
+        <input type="text" class="text-in" id="nameField" name="name" autocomplete="name" placeholder="הקלידו את שמכם המלא">
+      </div>
+
+      <!-- 5 rating sections are generated here by JS -->
+      <div id="ratingSections"></div>
+
+      <!-- SECTION 6: OPEN QUESTIONS -->
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-num"><span>6</span></div>
+          <div class="sec-title">
+            <span class="he-txt">שאלות פתוחות</span>
+            <span class="ar-txt">أسئلة مفتوحة</span>
+          </div>
+        </div>
+        <div id="openQs"></div>
+      </div>
+
+      <!-- SECTION 7: FREQUENCY -->
+      <div class="card" id="freqCard">
+        <div class="sec-head">
+          <div class="sec-num"><span>7</span></div>
+          <div class="sec-title">
+            <span class="he-txt">תדירות השיחות</span>
+            <span class="ar-txt">وتيرة المحادثات</span>
+          </div>
+        </div>
+        <div class="q">
+          <div class="qrow">
+            <div class="qtxt">
+              <span class="he-txt">היית רוצה שיחות כאלה בתדירות גבוהה יותר?<span class="req"> *</span></span>
+              <span class="ar-txt">هل كنت تودّ أن تكون مثل هذه المحادثات بوتيرة أعلى؟<span class="req"> *</span></span>
+            </div>
+          </div>
+          <div class="opts" id="optsFreq">
+            <label class="opt-label"><input type="radio" name="frequency" value="yearly" onchange="markOpt(this)">
+              <span class="he-txt">פעם בשנה</span><span class="ar-txt">مرة في السنة</span></label>
+            <label class="opt-label"><input type="radio" name="frequency" value="half_year" onchange="markOpt(this)">
+              <span class="he-txt">פעם בחצי שנה</span><span class="ar-txt">مرة كل نصف سنة</span></label>
+            <label class="opt-label"><input type="radio" name="frequency" value="quarter" onchange="markOpt(this)">
+              <span class="he-txt">פעם ברבעון</span><span class="ar-txt">مرة كل ربع سنة</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 8: FINAL -->
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-num"><span>8</span></div>
+          <div class="sec-title">
+            <span class="he-txt">לסיום</span>
+            <span class="ar-txt">في الختام</span>
+          </div>
+        </div>
+        <div class="q">
+          <div class="qrow">
+            <div class="qtxt">
+              <span class="he-txt">יש עוד משהו שרצית להגיד?</span>
+              <span class="ar-txt">هل هناك شيء آخر أردت قوله؟</span>
+            </div>
+          </div>
+          <textarea id="finalField" class="ph-field"></textarea>
+        </div>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span class="he-txt">שליחת השאלון</span>
+        <span class="ar-txt">إرسال الاستبيان</span>
+        <div class="spinner" id="spinner"></div>
+      </button>
+
+    </form>
+
+    <div class="footer">
+      <span class="he-txt">© 2026 יאפא כנאפה · כל הזכויות שמורות</span>
+      <span class="ar-txt">© 2026 يافا كنافة · جميع الحقوق محفوظة</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   SHEET URL — paste your deployed Google
+   Apps Script Web App URL here
+══════════════════════════════════════════ */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyXcg_TXPxB9kHdVfoEVGBxFCXhF_QJXY4UO8Xp4E7O2xRzDLe1jcHyB8r1a3vQHCG-xA/exec';
+
+/* ══════════════════════════════════════════
+   QUESTIONNAIRE CONTENT
+══════════════════════════════════════════ */
+const SECTIONS = [
+  { he:'מבט על השנה שעברה', ar:'نظرة على السنة الماضية', qs:[
+    ['אני גאה בהישגים שלי בעבודה השנה','أنا فخور بإنجازاتي في العمل هذه السنة'],
+    ['התמודדתי בהצלחה עם האתגרים שהיו לי השנה','تعاملت بنجاح مع التحديات التي واجهتني هذه السنة'],
+    ['אני מרוצה מהשנה שלי אצלנו','أنا راضٍ عن سنتي معنا'],
+    ['למדתי השנה דברים חדשים, מקצועית או אישית','تعلّمت هذه السنة أشياء جديدة، مهنياً أو شخصياً'],
+    ['היו לי השנה חוויות טובות עם לקוחות ועם הצוות','كانت لي هذه السنة تجارب جيدة مع الزبائن ومع الطاقم']
+  ]},
+  { he:'התפקיד והעבודה היומיומית', ar:'الوظيفة والعمل اليومي', qs:[
+    ['ברור לי מה מצופה ממני בתפקיד','واضح لي ما هو متوقّع مني في وظيفتي'],
+    ['יש לי את הכלים, הציוד וההדרכה שאני צריך כדי לעבוד טוב','لديّ الأدوات والمعدات والتدريب الذي أحتاجه لأعمل جيداً'],
+    ['עומס העבודה, המשמרות והשעות מתאימים לי','ضغط العمل والورديات والساعات تناسبني'],
+    ['העבודה בסניף מתנהלת בצורה מסודרת ויעילה','العمل في الفرع يُدار بشكل منظّم وفعّال'],
+    ['אני מרגיש שאפשר להציע רעיונות לשיפור ושמקשיבים לי','أشعر أنه يمكنني اقتراح أفكار للتحسين وأنهم يستمعون إليّ']
+  ]},
+  { he:'צוות, הנהלה ואווירה', ar:'الطاقم، الإدارة والأجواء', qs:[
+    ['אני מרגיש שייך לצוות','أشعر بالانتماء إلى الطاقم'],
+    ['אני מקבל מהמנהל הישיר מספיק משוב, גם חיובי וגם לשיפור','أتلقى من المدير المباشر ملاحظات كافية، إيجابية وللتحسين'],
+    ['כשיש לי בעיה, יש לי למי לפנות','عندما تكون لديّ مشكلة، يوجد من أتوجّه إليه'],
+    ['יש בצוות שיתוף פעולה ועזרה הדדית','يوجد في الطاقم تعاون ومساعدة متبادلة'],
+    ['הייתי ממליץ לחבר לעבוד אצלנו','كنت سأوصي صديقاً بالعمل عندنا']
+  ]},
+  { he:'אחריות, התנהגות ועמידה בציפיות', ar:'المسؤولية، السلوك والالتزام بالتوقعات', qs:[
+    ['אני מגיע בזמן למשמרות ומודיע מראש על איחור או היעדרות','أصل في الوقت إلى الورديات وأبلّغ مسبقاً عن التأخير أو الغياب'],
+    ['אני זמין ועונה לטלפונים ולהודעות מהמנהל ומהצוות','أنا متاح وأرد على المكالمات والرسائل من المدير والطاقم'],
+    ['אני מקפיד על נהלי העבודה: היגיינה, לבוש, קופה, סגירת משמרת','ألتزم بأنظمة العمل: النظافة، اللباس، الصندوق، إغلاق الوردية'],
+    ['אני מקבל הערות מהמנהל בצורה עניינית, גם כשאני לא מסכים','أتقبّل ملاحظات المدير بشكل موضوعي، حتى عندما لا أوافق'],
+    ['אני מתנהג בכבוד לעמיתים וללקוחות, גם בלחץ','أتعامل باحترام مع الزملاء والزبائن، حتى تحت الضغط']
+  ]},
+  { he:'צמיחה והתקדמות', ar:'النمو والتقدّم', qs:[
+    ['אני רואה את עצמי ממשיך להתפתח אצלנו בשנה הקרובה','أرى نفسي مستمراً في التطوّر عندنا في السنة القادمة'],
+    ['אני מעוניין לקחת על עצמי יותר אחריות או תפקיד נוסף','أنا مهتم بتحمّل مسؤولية أكبر أو وظيفة إضافية'],
+    ['אני מעוניין ללמוד ולהשתלם בתחומים חדשים','أنا مهتم بالتعلّم والتدرّب في مجالات جديدة'],
+    ['אני מרגיש שיש לי הזדמנות להתקדם כאן','أشعر أن لديّ فرصة للتقدّم هنا'],
+    ['יש לי מטרה ברורה לשנה הבאה','لديّ هدف واضح للسنة القادمة']
+  ]}
+];
+
+const OPEN_QS = [
+  ['מה הלקוחות הכי אוהבים אצלנו, לפי מה שאתה רואה?','ما الذي يحبه الزبائن عندنا أكثر شيء، حسب ما تراه؟'],
+  ['על מה לקוחות מתלוננים או מבקשים יותר מדי פעמים?','على ماذا يشتكي الزبائن أو ماذا يطلبون مرات كثيرة؟'],
+  ['יש לך רעיון למוצר, לשירות או לשיפור שכדאי לנסות?','هل لديك فكرة لمنتج، خدمة أو تحسين يستحق التجربة؟']
+];
+
+const FREQ_LABELS = {
+  yearly:    'פעם בשנה / مرة في السنة',
+  half_year: 'פעם בחצי שנה / مرة كل نصف سنة',
+  quarter:   'פעם ברבעון / مرة كل ربع سنة'
+};
+
+const scores = {}; // q1..q25 -> 1..5
+
+/* ── Build the 5 rating sections ── */
+function buildRatingSections() {
+  const host = document.getElementById('ratingSections');
+  let n = 0, html = '';
+  SECTIONS.forEach((sec, si) => {
+    html += `<div class="card">
+      <div class="sec-head">
+        <div class="sec-num"><span>${si + 1}</span></div>
+        <div class="sec-title"><span class="he-txt">${sec.he}</span><span class="ar-txt">${sec.ar}</span></div>
+      </div>`;
+    sec.qs.forEach(q => {
+      n++;
+      let btns = '';
+      for (let v = 1; v <= 5; v++) {
+        btns += `<button type="button" class="sc-btn" data-q="${n}" data-val="${v}" onclick="setScale(${n},${v})">${v}</button>`;
+      }
+      html += `<div class="q" id="q${n}">
+        <div class="qrow">
+          <div class="qnum">${n}</div>
+          <div class="qtxt"><span class="he-txt">${q[0]}<span class="req"> *</span></span><span class="ar-txt">${q[1]}<span class="req"> *</span></span></div>
+        </div>
+        <div class="scale-row">${btns}</div>
+        <div class="sc-labels">
+          <span><span class="he-txt">נמוך מאוד</span><span class="ar-txt">منخفض جداً</span></span>
+          <span><span class="he-txt">גבוה מאוד</span><span class="ar-txt">مرتفع جداً</span></span>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  host.innerHTML = html;
+
+  document.getElementById('openQs').innerHTML = OPEN_QS.map((q, i) => `
+    <div class="q">
+      <div class="qrow">
+        <div class="qnum">${i + 1}</div>
+        <div class="qtxt"><span class="he-txt">${q[0]}</span><span class="ar-txt">${q[1]}</span></div>
+      </div>
+      <textarea id="open${i + 1}" class="ph-field"></textarea>
+    </div>`).join('');
+}
+
+/* ── Scale ── */
+function setScale(q, val) {
+  scores['q' + q] = val;
+  document.querySelectorAll(`.sc-btn[data-q="${q}"]`).forEach(b =>
+    b.classList.toggle('on', parseInt(b.dataset.val) === val));
+  document.getElementById('q' + q).classList.remove('missing');
+}
+
+/* ── Radio highlight ── */
+function markOpt(input) {
+  const group = input.closest('.opts');
+  group.querySelectorAll('.opt-label').forEach(l => l.classList.remove('chosen'));
+  input.closest('.opt-label').classList.add('chosen');
+  document.getElementById('freqCard').classList.remove('missing');
+}
+
+/* ── Language ── */
+function setLang(lang) {
+  document.body.setAttribute('lang', lang);
+  document.getElementById('btn-he').classList.toggle('active', lang === 'he');
+  document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+  document.getElementById('nameField').placeholder =
+    lang === 'ar' ? 'اكتب اسمك الكامل' : 'הקלידו את שמכם המלא';
+  document.querySelectorAll('.ph-field').forEach(t =>
+    t.placeholder = lang === 'ar' ? 'اكتب إجابتك هنا...' : 'כתבו את תשובתכם כאן...');
+  initCanvases();
+}
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function scrollToEl(el) {
+  const y = el.getBoundingClientRect().top + window.scrollY - 110;
+  window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
+/* ── Validate ── */
+function validate() {
+  const ar = document.body.getAttribute('lang') === 'ar';
+  const nameField = document.getElementById('nameField');
+  if (!nameField.value.trim()) {
+    document.getElementById('nameCard').classList.add('missing');
+    showToast(ar ? 'يرجى كتابة الاسم الكامل' : 'נא למלא שם מלא');
+    scrollToEl(nameField); nameField.focus({ preventScroll: true });
+    return false;
+  }
+  for (let i = 1; i <= 25; i++) {
+    if (!scores['q' + i]) {
+      const el = document.getElementById('q' + i);
+      el.classList.add('missing');
+      showToast(ar ? `يرجى الإجابة على السؤال ${i}` : `נא לענות על שאלה ${i}`);
+      scrollToEl(el);
+      return false;
+    }
+  }
+  if (!document.querySelector('input[name="frequency"]:checked')) {
+    const el = document.getElementById('freqCard');
+    el.classList.add('missing');
+    showToast(ar ? 'يرجى اختيار وتيرة المحادثات' : 'נא לבחור תדירות שיחות');
+    scrollToEl(el);
+    return false;
+  }
+  return true;
+}
+
+document.getElementById('nameField').addEventListener('input', () =>
+  document.getElementById('nameCard').classList.remove('missing'));
+
+/* ── Submit ── */
+async function handleSubmit(e) {
+  e.preventDefault();
+  if (!validate()) return;
+  const btn = document.getElementById('submitBtn');
+  const sp  = document.getElementById('spinner');
+  btn.disabled = true; sp.style.display = 'block';
+
+  const freq = document.querySelector('input[name="frequency"]:checked').value;
+  const data = {
+    timestamp: new Date().toISOString(),
+    language:  document.body.getAttribute('lang') || 'he',
+    name:      document.getElementById('nameField').value.trim(),
+    open1:     document.getElementById('open1').value.trim(),
+    open2:     document.getElementById('open2').value.trim(),
+    open3:     document.getElementById('open3').value.trim(),
+    frequency: FREQ_LABELS[freq] || freq,
+    final_note: document.getElementById('finalField').value.trim()
+  };
+  for (let i = 1; i <= 25; i++) data['q' + i] = scores['q' + i];
+
+  try {
+    if (SHEET_URL !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      await fetch(SHEET_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data)
+      });
+    }
+    document.getElementById('mainForm').style.display = 'none';
+    document.getElementById('successScreen').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    btn.disabled = false; sp.style.display = 'none';
+    showToast(document.body.getAttribute('lang') === 'ar' ? 'خطأ في الإرسال، حاول مرة أخرى' : 'שגיאה בשליחה, נסו שוב');
+  }
+}
+
+/* ══════════════════════════════════════════
+   ISLAMIC GEOMETRIC BACKGROUND — Canvas
+   10-fold star pattern, tiled and blurred
+══════════════════════════════════════════ */
+function drawStarCell(ctx, cx, cy, T) {
+  const R = T * 0.46, r = T * 0.22, n = 10;
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const a = (Math.PI / n) * i - Math.PI / 2;
+    const rad = i % 2 === 0 ? R : r;
+    const x = cx + rad * Math.cos(a), y = cy + rad * Math.sin(a);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.75, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 / n) * i - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+    ctx.lineTo(cx + T * 0.52 * Math.cos(a), cy + T * 0.52 * Math.sin(a));
+    ctx.stroke();
+  }
+  for (let i = 0; i < n; i++) {
+    const a1 = (Math.PI * 2 / n) * i - Math.PI / 2;
+    const a2 = (Math.PI * 2 / n) * (i + 0.5) - Math.PI / 2;
+    const a3 = (Math.PI * 2 / n) * (i + 1) - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + r * Math.cos(a1), cy + r * Math.sin(a1));
+    ctx.lineTo(cx + r * 1.55 * Math.cos(a2), cy + r * 1.55 * Math.sin(a2));
+    ctx.lineTo(cx + r * Math.cos(a3), cy + r * Math.sin(a3));
+    ctx.stroke();
+  }
+}
+
+function drawIslamicPattern(canvas, strokeAlpha) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, T = 110;
+  ctx.fillStyle = '#0D1F36';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,' + strokeAlpha + ')';
+  ctx.lineWidth = 1.2;
+  const cols = Math.ceil(W / T) + 2, rows = Math.ceil(H / T) + 2;
+  for (let row = -1; row < rows; row++)
+    for (let col = -1; col < cols; col++)
+      drawStarCell(ctx, col * T + T / 2, row * T + T / 2, T);
+}
+
+function paint(canvasId, containerId, blurPx, alpha) {
+  const c = document.getElementById(containerId);
+  const cv = document.getElementById(canvasId);
+  const w = c.offsetWidth || window.innerWidth;
+  const h = c.offsetHeight || 300;
+  if (cv.width === w && cv.height === h) return; // nothing changed
+  cv.width = w; cv.height = h;
+  drawIslamicPattern(cv, alpha);
+  cv.style.filter = 'blur(' + blurPx + 'px)';
+}
+
+function initCanvases() {
+  paint('canvasLogo', 'logoBar', 3, 0.12);
+  paint('canvasBody', 'pageBody', 5, 0.10);
+}
+
+window.addEventListener('DOMContentLoaded', function () {
+  buildRatingSections();
+  setLang('he');
+  initCanvases();
+  new ResizeObserver(initCanvases).observe(document.getElementById('pageBody'));
+  window.addEventListener('resize', initCanvases);
+});
+</script>
+</body>
+</html>
